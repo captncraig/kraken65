@@ -2,6 +2,7 @@
 
 .include "core.inc"
 .include "via.inc"
+.include "vera.inc"
 
 .segment "CODE"
 
@@ -10,20 +11,29 @@ reset:
     cld
     ldx #$FF
     txs
-    cli
+
+    jsr via_init
+
+    lda #$42
+    sta vera::CTRL
+
+    stz flags0
+    ; load 1 to frame tick counter so we do a frame on next tick
     lda #1
     sta irq_count
-    jmp frame_check
+
+    ; reset done. enable irqs and fall through to main
+    cli
+    
 main:
     wai
-frame_check:
     ; wait for flags0 frame bit to be set by timer
-    bbr0 flags0, main
+    bbr flags0, FRAME_RDY, main
 frame_update:
 
 frame_done:
     ; clear flags0 frame bit to indicte we're done
-    rmb0 flags0
+    rmb flags0, FRAME_RDY
     jmp main
 
 nmi:
@@ -34,16 +44,23 @@ irq:
     phx
     phy
     ; check VIA first
-    bit VIA_IFR
-    BVC irq_next ; if bit 6 is set, timer interrupt from via
+    bit VIA::IFR
+    bvc irq_next ; if bit 6 is set, timer interrupt from via
 via_irq:
-    LDA VIA_T1CL ; clear t1 interrupt flag
+    LDA VIA::T1CL ; clear t1 interrupt flag
     lda irq_count
     dec a
     bne irq_next
     ; its time for a frame!
-    ; TODO: check that frame bit has been cleared from prev frame. 1202!
-    smb0 flags0
+    ; We expect frame_rdy to be cleared by main loop when done.
+    ; if it is still set, we have an overloaded cpu.
+    bbs flags0, FRAME_RDY, frame_overload
+    via_led_off VIA::ORB, VIA_1202_LED
+    jmp new_frame
+frame_overload:
+    jsr err_1202
+new_frame: 
+    smb flags0, FRAME_RDY
     lda IRQ_PER_FRAME
     sta irq_count
 irq_next:
@@ -52,6 +69,11 @@ irq_done:
     plx
     ply
     rti
+
+err_1202:
+    via_led_on VIA::ORB, VIA_1202_LED
+    ; todo: maybe update counter and draw to screen
+    rts
 
 .segment "VECTORS"
     .word nmi

@@ -1,4 +1,85 @@
-VIA_BASE = $2000
+
+; bit-manipulation macros that accept a mask (1,2,4,8...) instead of a bit index
+.macro smb mem, mask
+    .if      mask = $01
+        smb0 mem
+    .elseif  mask = $02
+        smb1 mem
+    .elseif  mask = $04
+        smb2 mem
+    .elseif  mask = $08
+        smb3 mem
+    .elseif  mask = $10
+        smb4 mem
+    .elseif  mask = $20
+        smb5 mem
+    .elseif  mask = $40
+        smb6 mem
+    .elseif  mask = $80
+        smb7 mem
+    .endif
+.endmacro
+
+.macro rmb mem, mask
+    .if      mask = $01
+        rmb0 mem
+    .elseif  mask = $02
+        rmb1 mem
+    .elseif  mask = $04
+        rmb2 mem
+    .elseif  mask = $08
+        rmb3 mem
+    .elseif  mask = $10
+        rmb4 mem
+    .elseif  mask = $20
+        rmb5 mem
+    .elseif  mask = $40
+        rmb6 mem
+    .elseif  mask = $80
+        rmb7 mem
+    .endif
+.endmacro
+
+.macro bbs mem, mask, label
+    .if      mask = $01
+        bbs0 mem, label
+    .elseif  mask = $02
+        bbs1 mem, label
+    .elseif  mask = $04
+        bbs2 mem, label
+    .elseif  mask = $08
+        bbs3 mem, label
+    .elseif  mask = $10
+        bbs4 mem, label
+    .elseif  mask = $20
+        bbs5 mem, label
+    .elseif  mask = $40
+        bbs6 mem, label
+    .elseif  mask = $80
+        bbs7 mem, label
+    .endif
+.endmacro
+
+.macro bbr mem, mask, label
+    .if      mask = $01
+        bbr0 mem, label
+    .elseif  mask = $02
+        bbr1 mem, label
+    .elseif  mask = $04
+        bbr2 mem, label
+    .elseif  mask = $08
+        bbr3 mem, label
+    .elseif  mask = $10
+        bbr4 mem, label
+    .elseif  mask = $20
+        bbr5 mem, label
+    .elseif  mask = $40
+        bbr6 mem, label
+    .elseif  mask = $80
+        bbr7 mem, label
+    .endif
+.endmacro
+
 UART_BASE = $4000
 IO_BASE = $6000
 

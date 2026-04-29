@@ -1,43 +1,60 @@
-; Port B registers
-VIA_ORB  = VIA_BASE + $0    ; Output Register B
-VIA_IRB  = VIA_BASE + $0    ; Input Register B (same address)
+.struct VIA            
+        .org $2000
+        .union
+            ORB .byte ; Output Register B
+            IRB .byte ; Input Register B
+        .endunion
+        .union
+            ORA .byte ; Output Register A
+            IRA .byte ; Input Register A 
+        .endunion
+        DDRB .byte ; Data Direction Register B
+        DDRA .byte ; Data Direction Register A
+        T1CL .byte ; Timer 1 Counter Low
+        T1CH .byte ; Timer 1 Counter High
+        T1LL .byte ; Timer 1 Latch Low
+        T1LH .byte ; Timer 1 Latch High
+        T2CL .byte ; Timer 2 Counter Low
+        T2CH .byte ; Timer 1 Counter High
+        SR  .byte ; Shift Register
+        ACR .byte ; Auxiliary Control Register
+        PCR .byte ; Peripheral Control Register 
+        IFR .byte ; Interrupt Flag Register 
+        IER .byte ; Interrupt Enable Register 
+.endstruct
 
-; Port A registers
-VIA_ORA  = VIA_BASE + $1    ; Output Register A
-VIA_IRA  = VIA_BASE + $1    ; Input Register A (same address)
+VIA_UART_LED = 1
+VIA_ACTIVITY_LED = 2
+VIA_INFLIGHT_LED = 4
+VIA_RECOVERY_LED = 8
+VIA_ATMO_LED = 16
+VIA_COMM_LED = 32
+VIA_CONTROL_LED=64
+VIA_1202_LED = 128
 
-; Data Direction Registers
-VIA_DDRB = VIA_BASE + $2    ; Data Direction Register B
-VIA_DDRA = VIA_BASE + $3    ; Data Direction Register A
+.macro via_led_on port, pin
+    lda port
+    ora #pin
+    sta port
+.endmacro
 
-; Timer 1
-VIA_T1CL = VIA_BASE + $4    ; Timer 1 Counter Low
-VIA_T1CH = VIA_BASE + $5    ; Timer 1 Counter High
-VIA_T1LL = VIA_BASE + $6    ; Timer 1 Latch Low
-VIA_T1LH = VIA_BASE + $7    ; Timer 1 Latch High
-
-; Timer 2
-VIA_T2CL = VIA_BASE + $8    ; Timer 2 Counter Low
-VIA_T2CH = VIA_BASE + $9    ; Timer 2 Counter High
-
-; Control registers
-VIA_SR   = VIA_BASE + $A    ; Shift Register
-VIA_ACR  = VIA_BASE + $B    ; Auxiliary Control Register
-VIA_PCR  = VIA_BASE + $C    ; Peripheral Control Register
-VIA_IFR  = VIA_BASE + $D    ; Interrupt Flag Register
-VIA_IER  = VIA_BASE + $E    ; Interrupt Enable Register
+.macro via_led_off port, pin
+    lda port
+    and #(~pin & $FF)
+    sta port
+.endmacro
 
 .segment "CODE"
 
 via_init: 
     ; port b is all outputs
-    stz VIA_ORB
+    stz VIA::ORB
     lda #$ff
-    sta VIA_DDRB
+    sta VIA::DDRB
 
     ; ACR: free-run t1, no t2 or shift, or pb/pa
     lda #%01000000        
-    sta VIA_ACR
+    sta VIA::ACR
 
     CLOCK_RATE = 4000000
     TICK_RATE = 500
@@ -48,11 +65,11 @@ via_init:
     TIMER_HIGH = (TIMER_VALUE >> 8) & $FF
 
     lda #TIMER_LOW
-    sta VIA_T1CL   
+    sta VIA::T1CL   
     lda #TIMER_HIGH
-    sta VIA_T1CH         
+    sta VIA::T1CH         
 
     lda #%11000000        ; IER: bit 7 = enable interrupts, bit 6 = enable T1 interrupt
-    sta VIA_IER
+    sta VIA::IER
 
     rts

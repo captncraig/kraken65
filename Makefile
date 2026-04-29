@@ -4,9 +4,37 @@ OUT = out
 
 INCS = $(wildcard $(SRC)/*.inc)
 
-$(OUT)/$(TARGET).bin: $(SRC)/main.s $(SRC)/kraken65.cfg $(INCS) | $(OUT)
-	ca65 $(SRC)/main.s -o $(OUT)/main.o -l $(OUT)/main.lst
-	ld65 -C $(SRC)/kraken65.cfg $(OUT)/main.o -o $(OUT)/$(TARGET).bin -m $(OUT)/$(TARGET).map
+.PHONY: all disasm usage clean
+
+all: $(OUT)/$(TARGET).dis
+	@$(MAKE) --no-print-directory usage
+
+$(OUT)/$(TARGET).bin $(OUT)/$(TARGET).lbl: $(SRC)/main.s $(SRC)/kraken65.cfg $(INCS) | $(OUT)
+	ca65 -g $(SRC)/main.s -o $(OUT)/main.o -l $(OUT)/main.lst
+	ld65 -C $(SRC)/kraken65.cfg $(OUT)/main.o -o $(OUT)/$(TARGET).bin -m $(OUT)/$(TARGET).map -Ln $(OUT)/$(TARGET).lbl
+
+$(OUT)/$(TARGET).dis: $(OUT)/$(TARGET).bin $(OUT)/$(TARGET).lbl
+	awk '/^al /{ addr=toupper(substr($$2,3)); name=substr($$3,2); if (!(addr in seen) && name !~ /^_/) { seen[addr]=1; printf "LABEL { ADDR $$%s; NAME \"%s\"; };\n", addr, name } }' \
+		$(OUT)/$(TARGET).lbl > $(OUT)/$(TARGET).info
+	da65 --cpu W65C02 --info $(OUT)/$(TARGET).info $(OUT)/$(TARGET).bin -o $(OUT)/$(TARGET).dis
+
+disasm: $(OUT)/$(TARGET).dis
+
+usage: $(OUT)/$(TARGET).map
+	@awk '\
+	function h(s,  r,i,c){r=0;for(i=1;i<=length(s);i++){c=substr(s,i,1);r=r*16+(c>="a"?10+index("abcdef",c)-1:c>="A"?10+index("ABCDEF",c)-1:c+0)};return r}\
+	/^CODE /    {code=h($$4)}\
+	/^RODATA /  {rodata=h($$4)}\
+	/^BSS /     {bss=h($$4)}\
+	/^ZEROPAGE /{zp=h($$4)}\
+	END{\
+		rom=code+rodata; rom_t=32762;\
+		ram=bss;         ram_t=7680;\
+		zp_t=255;\
+		printf "ROM: %5d / %5d bytes (%5.1f%%)\n", rom, rom_t, rom*100/rom_t;\
+		printf "RAM: %5d / %5d bytes (%5.1f%%)\n", ram, ram_t, ram*100/ram_t;\
+		printf " ZP: %5d / %5d bytes (%5.1f%%)\n", zp,  zp_t,  zp*100/zp_t;\
+	}' $(OUT)/$(TARGET).map
 
 $(OUT):
 	mkdir -p $(OUT)
