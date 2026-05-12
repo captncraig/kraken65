@@ -114,6 +114,30 @@ flags0: .res 1
 ; FRAME_RDY will be set to 1 when main loop logic should be run.
 ; The main loop should clear it when done to indicate it finished.
 FRAME_RDY = 1
+; TX_RDY indicates the tx buffer has at least 64 bytes open
+; thats plenty of room to flush a full cobs packet
+TX_RDY = 2
+; STAGE_ARMED means the key switch is on and stage button is effective
+STAGE_ARMED = 4
+
+; flags that should be set on reset. Add here with |
+FLAGS_0_DEFAULT = TX_RDY
+
+
+
+.segment "BSS"
+
+; output buffer that uart will constantly flush
+.align 256
+tx_buffer: .res 256
+; when building packet, we need to collect data to a certain lookahead
+; to process cobs encoding 
+tx_packet: .res 64
+; serial data is cobs encoded, we should be able to decode it while streaming
+rx_packet: .res 64
+
+tx_head: .res 1 ; flush data from here
+tx_tail: .res 1 ; add data here
 
 ; number of 2ms irqs per frame. 
 IRQ_PER_FRAME = (500)/50 ; 50fps seems great

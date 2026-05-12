@@ -32,6 +32,15 @@ VIA_COMM_LED = 32
 VIA_CONTROL_LED=64
 VIA_1202_LED = 128
 
+VIA_NES_LAT = 1
+VIA_NES_CLK = 2
+VIA_NES_DAT = 4
+VIA_ABORT_SW = 8
+VIA_KEY_SW = 16
+VIA_STAGE_SW = 32
+VIA_ARM_LED = 64
+VIA_VIEW_SW = 128
+
 .macro via_led_on port, pin
     lda port
     ora #pin
@@ -44,6 +53,13 @@ VIA_1202_LED = 128
     sta port
 .endmacro
 
+; read pin. zero flag will indicate low value 
+; (which usually means switch is closed since we usually have weak pull-ups).
+.macro via_read_sw pin
+    lda VIA::IRA
+    and pin
+.endmacro
+
 .segment "CODE"
 
 via_init: 
@@ -52,9 +68,15 @@ via_init:
     lda #$ff
     sta VIA::DDRB
 
+    ; port a is mixed, but only 3 are outputs
+    stz VIA::ORA
+    lda #(VIA_NES_LAT | VIA_NES_CLK | VIA_ARM_LED)
+    sta VIA::DDRA
+
     ; ACR: free-run t1, no t2 or shift, or pb/pa
     lda #%01000000        
     sta VIA::ACR
+
 
     CLOCK_RATE = 4000000
     TICK_RATE = 500

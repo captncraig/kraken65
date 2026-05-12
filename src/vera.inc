@@ -1,4 +1,4 @@
-.struct vera
+.struct VERA
     .org $6000
     ADDR_L .byte
     ADDR_M .byte
@@ -72,3 +72,56 @@
     SPI_DATA .byte
     SPI_CTRL .byte
 .endstruct
+
+VERA_INCR1=%00010000
+
+.segment "CODE"
+
+vera_init:
+    ; DCSEL=0: configure display output
+    stz VERA::CTRL
+    lda #%00010100      ; VGA output, layer 0 enabled
+    sta VERA::DC_VIDEO
+    lda #$80            ; 1:1 horizontal scale (640px)
+    sta VERA::DC_HSCALE
+    lda #$80            ; 1:1 vertical scale (480px)
+    sta VERA::DC_VSCALE
+
+    ; layer 0: 128-wide x 64-tall tile map, 4bpp
+    lda #%01100100      ; map 64H(01) x 128W(10), 4bpp(10), tile mode
+    sta VERA::L0_CONFIG
+    stz VERA::L0_MAPBASE    ; map at VRAM 0:0000
+    lda #$F8                ; charset at 1:F000, 8x8 tiles
+    sta VERA::L0_TILEBASE
+
+    rts
+
+charset_init:
+    stz VERA::CTRL
+    ; charset to 1:f000 just like cx16
+    lda #(VERA_INCR1 | $01)
+    sta VERA::ADDR_H
+    lda #$f0
+    sta VERA::ADDR_M
+    stz VERA::ADDR_L
+
+    ; store address of charset data in scratch0/scratch1
+    lda #<charset_data
+    sta scratch0
+    lda #>charset_data
+    sta scratch1
+
+    @loop:
+        lda (scratch0), y
+        sta VERA::DATA0
+        iny
+        bne @loop
+        inc scratch1
+        dex
+        bne @loop
+rts
+
+.segment "RODATA"
+.align 256
+charset_data:
+.incbin "charset.bin"
