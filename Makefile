@@ -4,7 +4,12 @@ OUT = out
 
 INCS = $(wildcard $(SRC)/*.inc)
 
-.PHONY: all disasm usage clean
+SIMPIT_DIR     = KerbalSimpitRevamped
+SIMPIT_DLL     = $(SIMPIT_DIR)/Bin/KerbalSimpit.dll
+KSP_GAMEDATA   = $(HOME)/Library/Application Support/Steam/steamapps/common/Kerbal Space Program/GameData
+SIMPIT_INSTALL = $(KSP_GAMEDATA)/KerbalSimpit/KerbalSimpit.dll
+
+.PHONY: all disasm usage clean simpit
 
 all: $(OUT)/$(TARGET).dis
 	@$(MAKE) --no-print-directory usage
@@ -47,3 +52,8 @@ $(OUT):
 
 clean:
 	rm -rf $(OUT)
+
+simpit:
+	cd $(SIMPIT_DIR) && xbuild /p:Configuration=Release Main.csproj
+	cp "$(SIMPIT_DLL)" "$(SIMPIT_INSTALL)"
+	@echo "Installed $(SIMPIT_INSTALL)"
