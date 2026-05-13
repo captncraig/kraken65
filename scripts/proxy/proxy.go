@@ -5,7 +5,7 @@ package main
 // then point the game at /dev/ttys004 and this proxy at /dev/ttys001.
 
 import (
-	"fmt"
+	"io"
 	"log"
 
 	"go.bug.st/serial"
@@ -21,15 +21,31 @@ func main() {
 	}
 	defer game.Close()
 
+	// device, err := serial.Open(devicePort, &serial.Mode{BaudRate: 115200})
+	// if err != nil {
+	// 	log.Fatalf("open %s: %v", devicePort, err)
+	// }
+	// defer device.Close()
+
+	go readPackets(game, nil, "game")
+	//go readPackets(device, game, "device")
+
+	select {}
+}
+
+func readPackets(from io.Reader, to io.Reader, name string) {
+	//packetBuf := make([]byte, 256)
 	buf := make([]byte, 1)
 	for {
-		n, err := game.Read(buf)
+		n, err := from.Read(buf)
 		if err != nil {
-			log.Fatalf("read: %v", err)
+			log.Printf("%s read: %v", name, err)
+			return
 		}
 		if n == 0 {
-			continue
+			log.Printf("%s: zero read", name)
+			return
 		}
-		fmt.Printf("%02X\n", buf[0])
+		log.Println(name, "read", buf[:n])
 	}
 }
