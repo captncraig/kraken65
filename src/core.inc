@@ -140,5 +140,6 @@ tx_head: .res 1 ; flush data from here
 tx_tail: .res 1 ; add data here
 
 ; number of 2ms irqs per frame. 
-IRQ_PER_FRAME = (500)/50 ; 50fps seems great
+FPS = 20 ; rate of logical frames
+IRQ_PER_FRAME = (2000)/FPS ; 
 irq_count: .res 1

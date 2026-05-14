@@ -1,4 +1,4 @@
-module github.com/captncraig/kraken65/scripts/proxy
+module github.com/captncraig/kraken65
 
 go 1.25.4
 

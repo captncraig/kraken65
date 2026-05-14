@@ -2,7 +2,7 @@
 
 .include "core.inc"
 .include "via.inc"
-.include "vera.inc"
+;.include "vera.inc"
 .include "uart.inc"
 .include "main_panel.inc"
 
@@ -14,10 +14,8 @@ reset:
     ldx #$FF
     txs
 
-    jsr via_init
     jsr uart_init
-    jsr vera_init
-    jsr charset_init
+    jsr via_init
 
     ; init flags0
     lda #FLAGS_0_DEFAULT
@@ -35,11 +33,12 @@ reset:
     cli
     
 main:
-    wai
     ; wait for flags0 frame bit to be set by timer
     bbr flags0, FRAME_RDY, main
 @frame_update:
-    jsr main_panel_frame
+    lda #$55
+    sta UART::THR
+    ;jsr main_panel_frame
 @frame_done:
     ; clear flags0 frame bit to indicte we're done
     rmb flags0, FRAME_RDY
@@ -50,15 +49,8 @@ nmi:
 
 irq:
     pha
-    phx
-    phy
-    ; check VIA first
-    bit VIA::IFR
-    bvc @irq_next ; if bit 6 is set, timer interrupt from via
-@via_irq:
     LDA VIA::T1CL ; clear t1 interrupt flag
-    lda irq_count
-    dec a
+    dec irq_count
     bne @irq_next
     ; its time for a frame!
     ; We expect frame_rdy to be cleared by main loop when done.
@@ -70,13 +62,13 @@ irq:
     jsr err_1202
 @new_frame: 
     smb flags0, FRAME_RDY
-    lda IRQ_PER_FRAME
+    lda #IRQ_PER_FRAME
     sta irq_count
+    lda #$42
+    sta UART::THR
 @irq_next:
 @irq_done:
     pla
-    plx
-    ply
     rti
 
 err_1202:

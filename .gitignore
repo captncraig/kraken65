@@ -2,3 +2,4 @@ out/
 .vscode/settings.json
 images/.DS_Store
 scripts/proxy/proxy
+proxy

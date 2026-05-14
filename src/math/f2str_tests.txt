@@ -1,0 +1,34 @@
+# float32 -> BCD display test cases
+# format: float:bcd:mag:display:decimal
+#   float:   8 hex digits, IEEE 754 binary32 (little-endian byte order on the wire)
+#   bcd:     6 hex digits, 3 packed BCD bytes, MSD first
+#   mag:     2 hex digits, magnitude byte
+#            bits 0-5: DP one-hot, bit N = DP to the right of digit N
+#                      (digits numbered 0..5 from right, so digit 0 = units)
+#            bit 6:    M lamp
+#            bit 7:    G lamp
+#   display: human-readable rendering, for review only
+#   decimal: source decimal value, for review only
+#
+# scaling rule:
+#   x < 1e6          : no scale, integer only (drop fraction)
+#   1e6  <= x < 1e9  : divide by 1e6, M lamp, 6 sig figs
+#   1e9  <= x < 1e15 : divide by 1e9, G lamp, 6 sig figs
+
+00000000:000000:00:000000:0.00
+4153AE14:000013:00:000013:13.23
+42F6E666:000123:00:000123:123.45
+449A5225:001234:00:001234:1234.567
+4640E400:012345:00:012345:12345
+47F12000:123456:00:123456:123456
+497423F0:999999:00:999999:999999
+49742400:100000:60:1.00000 M:1000000
+4A9A26C6:505123:60:5.05123 M:5051235
+4B868A81:176345:50:17.6345 M:17634562
+4CEB79A3:123456:48:123.456 M:123456789
+4E932C06:123456:A0:1.23456 G:1234567890
+5037F707:123456:90:12.3456 G:12345678901
+51E5F4C9:123456:88:123.456 G:123456789012
+538FB8FE:123456:84:1234.56 G:1234567890123
+5533A73D:123456:82:12345.6 G:12345678901234
+56E0910C:123456:80:123456 G:123456789012345

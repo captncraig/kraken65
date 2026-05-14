@@ -22,6 +22,7 @@ src/charset.bin: images/charset.png scripts/font2bin/main.go
 $(OUT)/$(TARGET).bin $(OUT)/$(TARGET).lbl: $(SRC)/main.s $(SRC)/kraken65.cfg $(INCS) | $(OUT)
 	ca65 -g $(SRC)/main.s -o $(OUT)/main.o -l $(OUT)/main.lst
 	ld65 -C $(SRC)/kraken65.cfg $(OUT)/main.o -o $(OUT)/$(TARGET).bin -m $(OUT)/$(TARGET).map -Ln $(OUT)/$(TARGET).lbl
+	for i in $$(seq 8); do cat $(OUT)/$(TARGET).bin; done > $(OUT)/$(TARGET)_mirror.bin
 
 $(OUT)/$(TARGET).dis: $(OUT)/$(TARGET).bin $(OUT)/$(TARGET).lbl
 	awk '/^al /{ addr=toupper(substr($$2,3)); name=substr($$3,2); if (!(addr in seen) && name !~ /^_/) { seen[addr]=1; printf "LABEL { ADDR $$%s; NAME \"%s\"; };\n", addr, name } }' \

@@ -54,5 +54,5 @@ uart_init:
     ; fifo enable
     lda #%00000111
     sta UART::FCR
-
+    
     rts

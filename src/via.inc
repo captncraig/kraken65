@@ -63,6 +63,7 @@ VIA_VIEW_SW = 128
 .segment "CODE"
 
 via_init: 
+
     ; port b is all outputs
     stz VIA::ORB
     lda #$ff
@@ -79,7 +80,7 @@ via_init:
 
 
     CLOCK_RATE = 4000000
-    TICK_RATE = 500
+    TICK_RATE = 2000 ; .5ms tick so we can check uart frequently enough
     
     ; Calculate timer value at assembly time
     TIMER_VALUE = (CLOCK_RATE / TICK_RATE) - 1
