@@ -5,6 +5,7 @@
 ;.include "vera.inc"
 .include "uart.inc"
 .include "main_panel.inc"
+.include "tx.inc"
 
 .segment "CODE"
 
@@ -16,6 +17,7 @@ reset:
 
     jsr uart_init
     jsr via_init
+    jsr tx_init
 
     ; init flags0
     lda #FLAGS_0_DEFAULT
@@ -48,8 +50,14 @@ nmi:
     rti
 
 irq:
+    ; Save A/X/Y so anything called from here can use them freely.
     pha
+    phx
+    phy
     LDA VIA::T1CL ; clear t1 interrupt flag
+
+    jsr flush_tx_buffer
+
     dec irq_count
     bne @irq_next
     ; its time for a frame!
@@ -68,6 +76,8 @@ irq:
     sta UART::THR
 @irq_next:
 @irq_done:
+    ply
+    plx
     pla
     rti
 

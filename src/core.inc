@@ -126,18 +126,8 @@ FLAGS_0_DEFAULT = TX_RDY
 
 
 .segment "BSS"
-
-; output buffer that uart will constantly flush
-.align 256
-tx_buffer: .res 256
-; when building packet, we need to collect data to a certain lookahead
-; to process cobs encoding 
-tx_packet: .res 64
 ; serial data is cobs encoded, we should be able to decode it while streaming
 rx_packet: .res 64
-
-tx_head: .res 1 ; flush data from here
-tx_tail: .res 1 ; add data here
 
 ; number of 2ms irqs per frame. 
 FPS = 20 ; rate of logical frames

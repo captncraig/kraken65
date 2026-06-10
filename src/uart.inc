@@ -54,5 +54,8 @@ uart_init:
     ; fifo enable
     lda #%00000111
     sta UART::FCR
-    
+
+    ; send 00 byte to close any partial in-flight packets
+    stz UART::THR
+
     rts
