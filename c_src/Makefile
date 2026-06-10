@@ -9,8 +9,8 @@ OUTDIR = out
 CFLAGS  = --target none --cpu 65SC02
 ASFLAGS = --cpu 65SC02 -I $(INCDIR)
 
-C_SRCS   = main.c uart.c via.c
-ASM_SRCS = crt0.s zeropage.s irq.s vectors.s
+C_SRCS   = $(wildcard *.c)
+ASM_SRCS = $(wildcard *.s)
 
 OBJS = $(addprefix $(OUTDIR)/, \
 	$(C_SRCS:.c=.o) \

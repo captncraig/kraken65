@@ -2,6 +2,7 @@
 .exportzp   c_sp
 .exportzp   tmp1, tmp2, tmp3, tmp4
 .exportzp   ptr1, ptr2, ptr3, ptr4
+.exportzp   _ticks_till_frame
 
 .segment "ZEROPAGE"
 
@@ -18,3 +19,4 @@ ptr1:     .res 2
 ptr2:     .res 2
 ptr3:     .res 2
 ptr4:     .res 2
+_ticks_till_frame: .res 1
