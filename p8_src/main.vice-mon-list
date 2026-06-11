@@ -1,0 +1,24 @@
+al 201 .prog8_bss_section_start
+al 8011 .p8_sys_startup
+al 8011 .p8_sys_startup:init_system
+al 8015 .p8_sys_startup:cleanup_at_exit
+al 201 .p8_sys_startup:cleanup_at_exit:_exitcarry
+al 202 .p8_sys_startup:cleanup_at_exit:_exitcode
+al 203 .p8_sys_startup:cleanup_at_exit:_exitcodeX
+al 204 .p8_sys_startup:cleanup_at_exit:_exitcodeY
+al 8014 .p8_sys_startup:init_system_phase2
+al 800d .p8b_main
+al 800d .p8b_main:p8s_start
+al 8000 .prog8_program_start
+al 8018 .prog8_lib
+al 8018 .prog8_lib:program_startup_clear_bss
+al 200 .prog8_lib:orig_stackpointer
+al 802a .prog8_lib:memset
+al 8034 .prog8_lib:memset:_fullpage
+al 803e .prog8_lib:memset:_lastpage
+al 8048 .prog8_program_end
+al 205 .prog8_struct_instances_bss
+al 8048 .prog8_struct_instances
+; breakpoint list now follows
+; 0 breakpoints have been defined
+del
